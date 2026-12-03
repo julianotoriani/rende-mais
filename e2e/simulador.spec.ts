@@ -16,6 +16,18 @@ test.describe('simulador (API do Banco Central simulada)', () => {
     await expect(page.getByTestId('melhor-opcao')).toContainText('R$ 26.133,87')
   })
 
+  test('a tabela de resultados cabe na tela, sem rolagem horizontal', async ({ page }) => {
+    await page.goto('./')
+    const wrapper = page.locator('.table-wrapper')
+    await expect(wrapper.locator('tbody tr')).toHaveCount(5)
+    const [scrollWidth, clientWidth] = await wrapper.evaluate((el) => [
+      el.scrollWidth,
+      el.clientWidth,
+    ])
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth)
+    await expect(page.getByRole('columnheader', { name: 'Valor líquido' })).toBeVisible()
+  })
+
   test('recalcula quando o usuário muda os valores', async ({ page }) => {
     await page.goto('./')
     await page.getByLabel('Valor inicial').fill('50000')

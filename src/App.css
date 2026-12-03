@@ -459,10 +459,16 @@
 .results-table td,
 .simple-table th,
 .simple-table td {
-  padding: 0.6rem 0.5rem;
+  padding: 0.6rem 0.45rem;
   border-bottom: 1px solid var(--border);
   text-align: right;
   white-space: nowrap;
+}
+
+/* Cabeçalhos podem quebrar linha: a largura fica com os números. */
+.results-table thead th {
+  white-space: normal;
+  vertical-align: bottom;
 }
 
 .results-table thead th,
@@ -501,7 +507,8 @@
 }
 
 .tag {
-  margin-left: 0.5rem;
+  display: table;
+  margin: 0.2rem 0 0 1.2rem;
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
   background: var(--brand-soft);
@@ -655,4 +662,12 @@
 
 .simple-table {
   max-width: 360px;
+}
+
+/* Celular: só o essencial (produto, valor líquido e rentabilidade). Os
+   detalhes continuam na tela larga. */
+@media (width <= 560px) {
+  .results-table .col-detail {
+    display: none;
+  }
 }

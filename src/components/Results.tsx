@@ -32,9 +32,15 @@ export function ResultsTable({ results }: { results: SimulationResult[] }) {
         <thead>
           <tr>
             <th scope="col">Investimento</th>
-            <th scope="col">Taxa bruta</th>
-            <th scope="col">Rendimento bruto</th>
-            <th scope="col">IR</th>
+            <th scope="col" className="col-detail">
+              Taxa bruta a.a.
+            </th>
+            <th scope="col" className="col-detail">
+              Rendimento bruto
+            </th>
+            <th scope="col" className="col-detail">
+              IR
+            </th>
             <th scope="col">Valor líquido</th>
             <th scope="col">Rentab. líquida</th>
           </tr>
@@ -53,9 +59,11 @@ export function ResultsTable({ results }: { results: SimulationResult[] }) {
                   {product.name}
                   {!product.taxable && <span className="tag">isento de IR</span>}
                 </th>
-                <td>{formatPercent(result.annualRate)} a.a.</td>
-                <td>{formatBRL(result.grossYield)}</td>
-                <td>{result.incomeTax > 0 ? `− ${formatBRL(result.incomeTax)}` : '—'}</td>
+                <td className="col-detail">{formatPercent(result.annualRate)}</td>
+                <td className="col-detail">{formatBRL(result.grossYield)}</td>
+                <td className="col-detail">
+                  {result.incomeTax > 0 ? `− ${formatBRL(result.incomeTax)}` : '—'}
+                </td>
                 <td className="net">{formatBRL(result.netBalance)}</td>
                 <td>{formatPercent(result.netReturnPercent)}</td>
               </tr>
