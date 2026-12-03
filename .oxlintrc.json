@@ -31,6 +31,10 @@
     {
       "files": ["scripts/**", "*.config.ts", "e2e/**"],
       "rules": { "no-console": "off" }
+    },
+    {
+      "files": ["scripts/**"],
+      "rules": { "no-await-in-loop": "off" }
     }
   ],
   "ignorePatterns": ["dist", "coverage", "playwright-report", "test-results", ".lighthouseci"]

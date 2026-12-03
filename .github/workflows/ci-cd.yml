@@ -293,3 +293,68 @@ jobs:
           name: lighthouse-reports
           path: .lighthouseci/reports/
           retention-days: 14
+
+  deploy:
+    name: Deploy (GitHub Pages)
+    needs: [build, e2e, lighthouse]
+    # Produção só recebe a main, e só depois de todo o pipeline passar.
+    if: ${{ !failure() && !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # publicar no GitHub Pages
+      id-token: write # o Pages confirma pelo OIDC que o deploy vem deste workflow
+    environment:
+      name: github-pages # o ambiente só aceita deploys vindos da main
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Publica o MESMO artefato que passou pelos testes E2E e pelo Lighthouse.
+      - name: Artefato do build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rende-mais-dist
+          path: dist/
+
+      - name: Configura o Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Empacota o artefato para o Pages
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist/
+
+      - name: Publica
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify-deploy:
+    name: Verificação pós-deploy
+    needs: deploy
+    if: ${{ !failure() && !cancelled() && needs.deploy.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      # Espera a CDN do Pages servir a versão deste commit (version.json) e
+      # confere página, conteúdo e bundle. Até 18 tentativas, 10 s entre elas.
+      - name: Health check da nova versão
+        run: node scripts/health-check.mjs "$APP_URL" --expect-commit "$GITHUB_SHA" --attempts 18 --delay 10
+        env:
+          APP_URL: ${{ needs.deploy.outputs.page_url }}
+
+      - name: Navegador do Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      # Os testes @smoke rodam no site público, com a API real do Banco Central.
+      - name: Smoke test em produção
+        run: npm run test:smoke
+        env:
+          E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
