@@ -1,7 +1,10 @@
 import { execSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
+
+const DEFAULT_BCB_API_URL = 'https://api.bcb.gov.br/dados/serie'
 
 function packageVersion(): string {
   const pkg: unknown = JSON.parse(readFileSync('./package.json', 'utf8'))
@@ -30,12 +33,48 @@ function commitSha(): string {
   }
 }
 
+/**
+ * Content-Security-Policy do build de produção: o navegador só executa
+ * scripts e estilos servidos pelo próprio site e só conversa com a API do
+ * Banco Central. Uma injeção de script (XSS) não consegue carregar código nem
+ * enviar dados para fora. Fica fora do modo dev, que usa estilos inline.
+ */
+function contentSecurityPolicy(): Plugin {
+  const apiOrigin = new URL(process.env.VITE_BCB_API_URL || DEFAULT_BCB_API_URL).origin
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self'",
+    "img-src 'self' data:",
+    `connect-src 'self' ${apiOrigin}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; ')
+  return {
+    name: 'rende-mais:csp',
+    apply: 'build',
+    transformIndexHtml: () => [
+      {
+        tag: 'meta',
+        attrs: { 'http-equiv': 'Content-Security-Policy', content: policy },
+        injectTo: 'head-prepend',
+      },
+      {
+        tag: 'meta',
+        attrs: { name: 'referrer', content: 'strict-origin-when-cross-origin' },
+        injectTo: 'head-prepend',
+      },
+    ],
+  }
+}
+
 // https://vite.dev/config/ — https://vitest.dev/config/
 export default defineConfig({
   // Caminhos relativos: o mesmo build funciona no GitHub Pages (/rende-mais/)
   // e na raiz de um container nginx.
   base: './',
-  plugins: [react()],
+  plugins: [react(), contentSecurityPolicy()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __COMMIT_SHA__: JSON.stringify(commitSha()),
