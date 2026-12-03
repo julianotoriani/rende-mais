@@ -1,0 +1,14 @@
+# Só o necessário para o build entra no contexto (mais rápido e sem vazar nada).
+.git
+.github
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.lighthouseci
+e2e
+*.md
+Dockerfile
+.dockerignore
+.env*
