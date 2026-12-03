@@ -16,9 +16,27 @@ const MAIN_FIELDS: FieldSpec[] = [
 ]
 
 const PRODUCT_FIELDS: FieldSpec[] = [
-  { name: 'cdbPercentOfCdi', label: 'CDB', suffix: '% do CDI', step: '1', hint: 'Bancos médios pagam 100% a 120%.' },
-  { name: 'lciPercentOfCdi', label: 'LCI/LCA', suffix: '% do CDI', step: '1', hint: 'Costuma ficar entre 85% e 95%.' },
-  { name: 'ipcaRealRate', label: 'Tesouro IPCA+', suffix: '% a.a. + IPCA', step: '0.1', hint: 'Taxa real oferecida no Tesouro Direto.' },
+  {
+    name: 'cdbPercentOfCdi',
+    label: 'CDB',
+    suffix: '% do CDI',
+    step: '1',
+    hint: 'Bancos médios pagam 100% a 120%.',
+  },
+  {
+    name: 'lciPercentOfCdi',
+    label: 'LCI/LCA',
+    suffix: '% do CDI',
+    step: '1',
+    hint: 'Costuma ficar entre 85% e 95%.',
+  },
+  {
+    name: 'ipcaRealRate',
+    label: 'Tesouro IPCA+',
+    suffix: '% a.a. + IPCA',
+    step: '0.1',
+    hint: 'Taxa real oferecida no Tesouro Direto.',
+  },
 ]
 
 const TERM_PRESETS = [6, 12, 24, 60]
@@ -29,9 +47,21 @@ interface Props {
   onChange: (field: FieldName, value: string) => void
 }
 
-function Field({ spec, value, error, onChange }: { spec: FieldSpec; value: string; error?: string; onChange: Props['onChange'] }) {
+function Field({
+  spec,
+  value,
+  error,
+  onChange,
+}: {
+  spec: FieldSpec
+  value: string
+  error: string | undefined
+  onChange: Props['onChange']
+}) {
   const id = `campo-${spec.name}`
-  const describedBy = [error ? `${id}-erro` : null, spec.hint ? `${id}-dica` : null].filter(Boolean).join(' ')
+  const describedBy = [error ? `${id}-erro` : null, spec.hint ? `${id}-dica` : null]
+    .filter(Boolean)
+    .join(' ')
   return (
     <div className={`field ${error ? 'field-invalid' : ''}`}>
       <label htmlFor={id}>{spec.label}</label>
@@ -67,11 +97,23 @@ function Field({ spec, value, error, onChange }: { spec: FieldSpec; value: strin
 
 export function SimulatorForm({ drafts, errors, onChange }: Props) {
   return (
-    <form className="simulator-form" noValidate onSubmit={(event) => event.preventDefault()} aria-label="Dados da simulação">
+    <form
+      className="simulator-form"
+      noValidate
+      onSubmit={(event) => event.preventDefault()}
+      aria-label="Dados da simulação"
+    >
       {MAIN_FIELDS.map((spec) => (
-        <Field key={spec.name} spec={spec} value={drafts[spec.name]} error={errors[spec.name]} onChange={onChange} />
+        <Field
+          key={spec.name}
+          spec={spec}
+          value={drafts[spec.name]}
+          error={errors[spec.name]}
+          onChange={onChange}
+        />
       ))}
-      <div className="presets" role="group" aria-label="Prazos sugeridos">
+      <fieldset className="presets">
+        <legend className="visually-hidden">Prazos sugeridos</legend>
         {TERM_PRESETS.map((months) => (
           <button
             key={months}
@@ -83,11 +125,17 @@ export function SimulatorForm({ drafts, errors, onChange }: Props) {
             {months < 12 ? `${months} meses` : `${months / 12} ${months === 12 ? 'ano' : 'anos'}`}
           </button>
         ))}
-      </div>
+      </fieldset>
       <fieldset className="product-fields">
         <legend>Condições oferecidas</legend>
         {PRODUCT_FIELDS.map((spec) => (
-          <Field key={spec.name} spec={spec} value={drafts[spec.name]} error={errors[spec.name]} onChange={onChange} />
+          <Field
+            key={spec.name}
+            spec={spec}
+            value={drafts[spec.name]}
+            error={errors[spec.name]}
+            onChange={onChange}
+          />
         ))}
       </fieldset>
     </form>

@@ -271,6 +271,10 @@
 }
 
 .presets {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
@@ -340,6 +344,7 @@
 }
 
 .rates-source {
+  display: block;
   margin: 1rem 0 0;
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
@@ -357,6 +362,7 @@
 }
 
 .rates-loading {
+  display: block;
   margin: 0;
   color: var(--text-secondary);
 }
@@ -409,6 +415,7 @@
 }
 
 .share-status {
+  display: block;
   font-size: 0.8rem;
   color: var(--text-secondary);
   min-height: 1.2em;

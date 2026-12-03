@@ -13,13 +13,13 @@ const IR_TABLE = [
   { term: 'Acima de 720 dias', rate: 15 },
 ]
 
-const SERIES_LABELS: Record<keyof typeof SGS_SERIES, string> = {
-  selic: 'Meta Selic (Copom)',
-  selicOver: 'Taxa Selic over anualizada',
-  cdi: 'Taxa DI (CDI) anualizada',
-  ipca12m: 'IPCA acumulado em 12 meses',
-  tr: 'Taxa Referencial (TR)',
-}
+const SERIES_LABELS: { key: keyof typeof SGS_SERIES; label: string }[] = [
+  { key: 'selic', label: 'Meta Selic (Copom)' },
+  { key: 'selicOver', label: 'Taxa Selic over anualizada' },
+  { key: 'cdi', label: 'Taxa DI (CDI) anualizada' },
+  { key: 'ipca12m', label: 'IPCA acumulado em 12 meses' },
+  { key: 'tr', label: 'Taxa Referencial (TR)' },
+]
 
 export function MethodologyPage() {
   return (
@@ -42,9 +42,9 @@ export function MethodologyPage() {
 
       <Card title="Imposto de Renda regressivo">
         <p>
-          Cada aporte é tratado como um lote separado: o aporte feito no primeiro mês paga a alíquota
-          do tempo que ele ficou aplicado, e o do último mês paga a do tempo dele. É assim que bancos e
-          corretoras calculam o IR no resgate.
+          Cada aporte é tratado como um lote separado: o aporte feito no primeiro mês paga a
+          alíquota do tempo que ele ficou aplicado, e o do último mês paga a do tempo dele. É assim
+          que bancos e corretoras calculam o IR no resgate.
         </p>
         <table className="simple-table">
           <caption>Alíquota sobre o rendimento</caption>
@@ -68,19 +68,19 @@ export function MethodologyPage() {
       <Card title="Fórmulas">
         <ul>
           <li>
-            <strong>CDB e LCI/LCA:</strong> o percentual contratado incide sobre a taxa DI diária (base
-            252 dias úteis), que depois é anualizada.
+            <strong>CDB e LCI/LCA:</strong> o percentual contratado incide sobre a taxa DI diária
+            (base 252 dias úteis), que depois é anualizada.
           </li>
           <li>
             <strong>Tesouro IPCA+:</strong> (1 + IPCA) × (1 + taxa real) − 1.
           </li>
           <li>
-            <strong>Poupança:</strong> 0,5% ao mês + TR quando a meta Selic está acima de 8,5% ao ano;
-            caso contrário, 70% da meta Selic + TR.
+            <strong>Poupança:</strong> 0,5% ao mês + TR quando a meta Selic está acima de 8,5% ao
+            ano; caso contrário, 70% da meta Selic + TR.
           </li>
           <li>
-            <strong>Juros compostos mensais:</strong> a taxa anual vira mensal por (1 + taxa)^(1/12) − 1.
-            Os aportes mensais entram no fim de cada mês.
+            <strong>Juros compostos mensais:</strong> a taxa anual vira mensal por (1 + taxa)^(1/12)
+            − 1. Os aportes mensais entram no fim de cada mês.
           </li>
         </ul>
       </Card>
@@ -88,13 +88,13 @@ export function MethodologyPage() {
       <Card title="De onde vêm as taxas">
         <p>
           Direto da API pública do Banco Central (Sistema Gerenciador de Séries Temporais), sempre o
-          valor mais recente de cada série. Se a API não responder, o simulador usa taxas de referência
-          embutidas e avisa na tela.
+          valor mais recente de cada série. Se a API não responder, o simulador usa taxas de
+          referência embutidas e avisa na tela.
         </p>
         <ul>
-          {(Object.keys(SGS_SERIES) as (keyof typeof SGS_SERIES)[]).map((key) => (
+          {SERIES_LABELS.map(({ key, label }) => (
             <li key={key}>
-              {SERIES_LABELS[key]} — série {SGS_SERIES[key]}
+              {label} — série {SGS_SERIES[key]}
             </li>
           ))}
         </ul>
@@ -117,9 +117,9 @@ export function AboutPage() {
     <article className="prose">
       <h1>Sobre o Rende Mais</h1>
       <p>
-        Um simulador gratuito para quem quer tirar o dinheiro da poupança e não sabe por onde começar.
-        Em poucos segundos ele mostra, com as taxas do dia, quanto cada investimento de renda fixa
-        entregaria no bolso.
+        Um simulador gratuito para quem quer tirar o dinheiro da poupança e não sabe por onde
+        começar. Em poucos segundos ele mostra, com as taxas do dia, quanto cada investimento de
+        renda fixa entregaria no bolso.
       </p>
 
       <Card title="Como o serviço se sustenta">
@@ -137,8 +137,8 @@ export function AboutPage() {
       <Card title="Projeto acadêmico">
         <p>
           Trabalho final da disciplina de Integração Contínua (UTFPR). O foco é o processo: cada
-          mudança passa por um pipeline automatizado de testes, qualidade, segurança, build e deploy,
-          e a versão publicada é monitorada continuamente.
+          mudança passa por um pipeline automatizado de testes, qualidade, segurança, build e
+          deploy, e a versão publicada é monitorada continuamente.
         </p>
         <p>
           Código-fonte e documentação do pipeline:{' '}

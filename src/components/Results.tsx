@@ -7,7 +7,8 @@ export function BestOption({ results, months }: { results: SimulationResult[]; m
   const [best] = results
   if (!best) return null
   const poupanca = results.find((r) => r.productId === 'poupanca')
-  const advantage = poupanca && best.productId !== 'poupanca' ? best.netBalance - poupanca.netBalance : 0
+  const advantage =
+    poupanca && best.productId !== 'poupanca' ? best.netBalance - poupanca.netBalance : 0
 
   return (
     <div className="best-option" data-testid="melhor-opcao">
@@ -44,7 +45,11 @@ export function ResultsTable({ results }: { results: SimulationResult[] }) {
             return (
               <tr key={result.productId} className={index === 0 ? 'is-best' : undefined}>
                 <th scope="row">
-                  <span className="swatch" style={{ background: PRODUCT_COLORS[result.productId] }} aria-hidden="true" />
+                  <span
+                    className="swatch"
+                    style={{ background: PRODUCT_COLORS[result.productId] }}
+                    aria-hidden="true"
+                  />
                   {product.name}
                   {!product.taxable && <span className="tag">isento de IR</span>}
                 </th>

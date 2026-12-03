@@ -46,11 +46,17 @@ export function parseBrDate(date: string): string {
 
 /** Valida e converte um item `{ data, valor }` devolvido pelo SGS. */
 export function parseObservation(item: unknown): Observation {
-  if (typeof item !== 'object' || item === null) throw new Error('Resposta inesperada do SGS')
-  const { data, valor } = item as Record<string, unknown>
-  if (typeof data !== 'string' || typeof valor !== 'string') {
+  if (
+    typeof item !== 'object' ||
+    item === null ||
+    !('data' in item) ||
+    !('valor' in item) ||
+    typeof item.data !== 'string' ||
+    typeof item.valor !== 'string'
+  ) {
     throw new Error('Resposta inesperada do SGS')
   }
+  const { data, valor } = item
   const value = Number(valor.replace(',', '.'))
   // Uma taxa fora de 0–100% indica dado corrompido, não um juro real.
   if (!Number.isFinite(value) || value < 0 || value > 100) {
@@ -75,8 +81,11 @@ async function fetchLatest(
     const bust = attempt > 1 ? `&_=${Date.now()}` : ''
     const url = `${baseUrl}/bcdata.sgs.${code}/dados/ultimos/1?formato=json${bust}`
     try {
+      // Tentativas em sequência de propósito: só tenta de novo se a anterior falhar.
+      // oxlint-disable-next-line no-await-in-loop
       const response = await fetchImpl(url, { signal, cache: 'no-store' })
       if (!response.ok) throw new Error(`SGS ${code}: HTTP ${response.status}`)
+      // oxlint-disable-next-line no-await-in-loop
       const body: unknown = await response.json()
       if (!Array.isArray(body) || body.length === 0) throw new Error(`SGS ${code}: sem dados`)
       return parseObservation(body[body.length - 1])
@@ -126,7 +135,10 @@ export async function loadMarketRates(options?: FetchOptions): Promise<RatesResu
   try {
     return { rates: await fetchMarketRates(options), source: 'bcb' }
   } catch (error) {
-    console.warn('[rende-mais] API do Banco Central indisponível, usando taxas de referência.', error)
+    console.warn(
+      '[rende-mais] API do Banco Central indisponível, usando taxas de referência.',
+      error,
+    )
     return { rates: FALLBACK_RATES, source: 'fallback' }
   }
 }

@@ -3,11 +3,7 @@ import type { MarketRatesState } from '../hooks/useMarketRates'
 
 export function RatesPanel({ state }: { state: MarketRatesState }) {
   if (state.status === 'loading') {
-    return (
-      <p className="rates-loading" role="status">
-        Buscando taxas no Banco Central…
-      </p>
-    )
+    return <output className="rates-loading">Buscando taxas no Banco Central…</output>
   }
 
   const { rates, source } = state
@@ -30,11 +26,11 @@ export function RatesPanel({ state }: { state: MarketRatesState }) {
           </div>
         ))}
       </dl>
-      <p className={`rates-source ${source}`} role="status">
+      <output className={`rates-source ${source}`}>
         {source === 'bcb'
           ? `Banco Central · atualizado em ${formatDate(rates.referenceDate)}`
           : `Banco Central indisponível · usando taxas de referência de ${formatDate(rates.referenceDate)}`}
-      </p>
+      </output>
     </div>
   )
 }

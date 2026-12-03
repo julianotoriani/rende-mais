@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
-import { type Drafts, type FieldName, fromQueryString, parseDrafts, toDrafts, toQueryString, validate } from '../domain/form'
+import {
+  type Drafts,
+  type FieldName,
+  fromQueryString,
+  parseDrafts,
+  toDrafts,
+  toQueryString,
+  validate,
+} from '../domain/form'
 import { PRODUCTS, compareProducts } from '../domain/products'
 import { investedAt } from '../domain/simulate'
 import { AdSlot, Card, SponsoredCard } from '../components/Layout'
@@ -28,13 +36,16 @@ export function SimulatorPage({ query, onQueryChange, rates }: Props) {
   }, [isValid, values, onQueryChange])
 
   const results = useMemo(
-    () => (isValid && rates.status === 'ready' ? compareProducts(values, rates.rates, values) : null),
+    () =>
+      isValid && rates.status === 'ready' ? compareProducts(values, rates.rates, values) : null,
     [isValid, values, rates],
   )
 
   const chart = useMemo(() => {
     if (!results) return null
-    const invested = Array.from({ length: values.months + 1 }, (_, month) => investedAt(values, month))
+    const invested = Array.from({ length: values.months + 1 }, (_, month) =>
+      investedAt(values, month),
+    )
     const series = PRODUCTS.map((product) => {
       const result = results.find((r) => r.productId === product.id)
       const points = (result?.netTimeline ?? []).map((net, month) => net - (invested[month] ?? 0))
@@ -43,7 +54,8 @@ export function SimulatorPage({ query, onQueryChange, rates }: Props) {
     return { series, invested }
   }, [results, values])
 
-  const onChange = (field: FieldName, value: string) => setDrafts((current) => ({ ...current, [field]: value }))
+  const onChange = (field: FieldName, value: string) =>
+    setDrafts((current) => ({ ...current, [field]: value }))
 
   return (
     <div className="simulator">

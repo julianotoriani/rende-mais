@@ -8,7 +8,9 @@ test.describe('simulador (API do Banco Central simulada)', () => {
   test('compara os cinco produtos com os valores padrão', async ({ page }) => {
     await page.goto('./')
     await expect(page.getByText('Banco Central · atualizado em 01/12/2026')).toBeVisible()
-    const rows = page.getByRole('table', { name: /Comparação dos investimentos/ }).locator('tbody tr')
+    const rows = page
+      .getByRole('table', { name: /Comparação dos investimentos/ })
+      .locator('tbody tr')
     await expect(rows).toHaveCount(5)
     await expect(page.getByTestId('melhor-opcao')).toContainText('CDB')
     await expect(page.getByTestId('melhor-opcao')).toContainText('R$ 26.133,87')
@@ -54,7 +56,9 @@ test.describe('sem a API do Banco Central', () => {
   test('continua funcionando com as taxas de referência', async ({ page }) => {
     await blockBancoCentral(page)
     await page.goto('./')
-    await expect(page.getByText(/Banco Central indisponível · usando taxas de referência/)).toBeVisible()
+    await expect(
+      page.getByText(/Banco Central indisponível · usando taxas de referência/),
+    ).toBeVisible()
     await expect(page.getByTestId('melhor-opcao')).toBeVisible()
   })
 })

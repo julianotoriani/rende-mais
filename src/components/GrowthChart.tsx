@@ -25,7 +25,7 @@ function useContainerWidth(ref: RefObject<HTMLElement | null>): number {
   const [width, setWidth] = useState(DEFAULT_WIDTH)
   useLayoutEffect(() => {
     const element = ref.current
-    if (!element || typeof ResizeObserver === 'undefined') return
+    if (!element || typeof ResizeObserver === 'undefined') return () => {}
     const observer = new ResizeObserver(([entry]) => {
       if (entry) setWidth(Math.max(MIN_WIDTH, Math.round(entry.contentRect.width)))
     })
@@ -66,7 +66,7 @@ export function GrowthChart({ series, invested }: Props) {
     setHover(Math.min(months, Math.max(0, month)))
   }
 
-  const best = [...series].sort((a, b) => (b.values.at(-1) ?? 0) - (a.values.at(-1) ?? 0))[0]
+  const best = series.toSorted((a, b) => (b.values.at(-1) ?? 0) - (a.values.at(-1) ?? 0))[0]
   const description = best
     ? `Gráfico de linhas do rendimento líquido acumulado em ${months} meses. ${best.name} termina na frente, com ${formatBRL(best.values.at(-1) ?? 0)}. Os valores exatos estão na tabela.`
     : 'Gráfico sem dados.'
@@ -76,19 +76,25 @@ export function GrowthChart({ series, invested }: Props) {
       ? []
       : series
           .map((s) => ({ id: s.id, name: s.name, value: s.values[hover] ?? 0 }))
-          .sort((a, b) => b.value - a.value)
+          .toSorted((a, b) => b.value - a.value)
 
   return (
     <figure className="chart">
       <figcaption>
         <span className="chart-title">Rendimento líquido acumulado</span>
-        <span className="chart-subtitle">Quanto você ganharia, já descontado o IR, se resgatasse em cada mês</span>
+        <span className="chart-subtitle">
+          Quanto você ganharia, já descontado o IR, se resgatasse em cada mês
+        </span>
       </figcaption>
 
       <ul className="legend" aria-label="Legenda">
         {series.map((s) => (
           <li key={s.id}>
-            <span className="legend-key" style={{ background: PRODUCT_COLORS[s.id] }} aria-hidden="true" />
+            <span
+              className="legend-key"
+              style={{ background: PRODUCT_COLORS[s.id] }}
+              aria-hidden="true"
+            />
             {s.name}
           </li>
         ))}
@@ -122,7 +128,12 @@ export function GrowthChart({ series, invested }: Props) {
           </g>
 
           {series.map((s) => (
-            <path key={s.id} className="series-line" d={path(s.values)} stroke={PRODUCT_COLORS[s.id]} />
+            <path
+              key={s.id}
+              className="series-line"
+              d={path(s.values)}
+              stroke={PRODUCT_COLORS[s.id]}
+            />
           ))}
 
           {series.map((s) => (
@@ -154,10 +165,9 @@ export function GrowthChart({ series, invested }: Props) {
         </svg>
 
         {hover !== null && (
-          <div
+          <output
             className={`chart-tooltip ${x(hover) > WIDTH / 2 ? 'flip' : ''}`}
             style={{ left: `${(x(hover) / WIDTH) * 100}%` }}
-            role="status"
           >
             <p className="tooltip-title">
               Mês {hover} · investido {formatBRL(invested[hover] ?? 0)}
@@ -165,13 +175,17 @@ export function GrowthChart({ series, invested }: Props) {
             <ul>
               {hovered.map((item) => (
                 <li key={item.id}>
-                  <span className="legend-key" style={{ background: PRODUCT_COLORS[item.id] }} aria-hidden="true" />
+                  <span
+                    className="legend-key"
+                    style={{ background: PRODUCT_COLORS[item.id] }}
+                    aria-hidden="true"
+                  />
                   <span>{item.name}</span>
                   <strong>{formatBRL(item.value)}</strong>
                 </li>
               ))}
             </ul>
-          </div>
+          </output>
         )}
       </div>
     </figure>

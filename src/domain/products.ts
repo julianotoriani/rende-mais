@@ -89,9 +89,10 @@ export function compareProducts(
   rates: MarketRates,
   params: ProductParams,
 ): SimulationResult[] {
-  return PRODUCTS.map((product) => {
+  const results = PRODUCTS.map((product): SimulationResult => {
     const annualRate = product.annualRate(rates, params)
     const outcome = simulate(input, annualToMonthlyRate(annualRate), product.taxable)
-    return { productId: product.id, annualRate, ...outcome }
-  }).sort((a, b) => b.netBalance - a.netBalance)
+    return Object.assign(outcome, { productId: product.id, annualRate })
+  })
+  return results.toSorted((a, b) => b.netBalance - a.netBalance)
 }
