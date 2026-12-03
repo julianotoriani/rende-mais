@@ -670,4 +670,19 @@
   .results-table .col-detail {
     display: none;
   }
+
+  /* Fontes de sistema largas (ex.: DejaVu Sans no Linux) não podem empurrar a
+     tabela para fora do card: o nome do produto quebra linha. */
+  .results-table {
+    font-size: 0.9rem;
+  }
+
+  .results-table th,
+  .results-table td {
+    padding-inline: 0.3rem;
+  }
+
+  .results-table tbody th {
+    white-space: normal;
+  }
 }
