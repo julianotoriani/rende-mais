@@ -1,0 +1,137 @@
+name: Monitoramento
+
+# Verifica se a versão JÁ PUBLICADA continua no ar. (O CI/CD responde outra
+# pergunta: se uma versão NOVA pode ser entregue.)
+on:
+  schedule:
+    - cron: '*/30 * * * *' # a cada 30 minutos
+  workflow_dispatch:
+    inputs:
+      url:
+        description: 'URL a verificar (vazio = variável APP_URL). Uma URL errada simula uma queda.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monitoramento
+  cancel-in-progress: false
+
+env:
+  TARGET_URL: ${{ inputs.url || vars.APP_URL }}
+
+jobs:
+  health:
+    name: Health check HTTP
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      # Página (HTTP 200 + conteúdo), bundle JS e version.json. Três tentativas
+      # com 20 s de intervalo: um soluço de rede não vira incidente.
+      - name: Verifica a aplicação publicada
+        run: node scripts/health-check.mjs "$TARGET_URL" --attempts 3 --delay 20 --json health.json
+
+      - name: Resultado em JSON
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: health-check
+          path: health.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  synthetic:
+    name: Teste sintético (navegador)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Navegador do Playwright (Chromium)
+        run: npx playwright install --with-deps chromium
+
+      # Um usuário de verdade: abre o site, espera o cálculo, navega pelas páginas.
+      - name: Jornada principal no site público
+        run: npx playwright test --grep @smoke --project desktop
+        env:
+          E2E_BASE_URL: ${{ env.TARGET_URL }}
+
+  incident:
+    name: Registra incidente
+    needs: [health, synthetic]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      # Falha → abre uma issue "incidente" (ou comenta na que já está aberta).
+      # Sucesso → comenta a recuperação e fecha a issue aberta.
+      # Segredo opcional ALERT_WEBHOOK_URL (ex.: tópico do ntfy.sh) recebe um aviso.
+      - name: Abre, atualiza ou fecha a issue de incidente
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          HEALTH: ${{ needs.health.result }}
+          SYNTHETIC: ${{ needs.synthetic.result }}
+          EVENT: ${{ github.event_name }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
+        run: |
+          label=incidente
+          gh label create "$label" --color B60205 \
+            --description "Indisponibilidade detectada pelo monitoramento" 2>/dev/null || true
+          open_issue=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          now=$(date -u '+%Y-%m-%d %H:%M UTC')
+
+          if [[ "$HEALTH" == success && "$SYNTHETIC" == success ]]; then
+            echo "### 🟢 Disponível — $TARGET_URL ($now)" >> "$GITHUB_STEP_SUMMARY"
+            if [[ -n "$open_issue" ]]; then
+              gh issue comment "$open_issue" --body "🟢 **Recuperado** em $now. Health check e teste sintético passaram: $RUN_URL"
+              gh issue close "$open_issue" --reason completed
+              echo "Incidente #$open_issue encerrado." >> "$GITHUB_STEP_SUMMARY"
+            fi
+            exit 0
+          fi
+
+          details="| Verificação | Resultado |
+          |---|---|
+          | Health check HTTP | \`$HEALTH\` |
+          | Teste sintético (navegador) | \`$SYNTHETIC\` |"
+
+          if [[ -n "$open_issue" ]]; then
+            gh issue comment "$open_issue" --body "🔴 Ainda indisponível em $now: $RUN_URL
+
+          $details"
+            echo "### 🔴 Indisponível — incidente #$open_issue continua aberto" >> "$GITHUB_STEP_SUMMARY"
+          else
+            gh issue create --label "$label" --title "🔴 Rende Mais indisponível ($now)" --body "O monitoramento detectou uma falha em **$TARGET_URL**.
+
+          $details
+
+          - Disparo: \`$EVENT\`
+          - Execução: $RUN_URL
+
+          Esta issue é fechada automaticamente quando uma verificação seguinte passar."
+            echo "### 🔴 Indisponível — incidente aberto" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+          if [[ -n "$ALERT_WEBHOOK_URL" ]]; then
+            curl -fsS -m 10 -H "Title: Rende Mais indisponível" -H "Priority: high" -H "Tags: rotating_light" \
+              -d "Falha em $TARGET_URL ($now). $RUN_URL" "$ALERT_WEBHOOK_URL" \
+              || echo "::warning::Não foi possível enviar a notificação"
+          fi
+          exit 1
