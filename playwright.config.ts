@@ -23,11 +23,13 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     { name: 'mobile', use: { ...devices['Pixel 7'] } },
   ],
-  webServer: externalBaseURL
-    ? undefined
+  ...(externalBaseURL
+    ? {}
     : {
-        command: 'npm run preview -- --port 4173 --strictPort',
-        url: 'http://localhost:4173/',
-        reuseExistingServer: !isCI,
-      },
+        webServer: {
+          command: 'npm run preview -- --port 4173 --strictPort',
+          url: 'http://localhost:4173/',
+          reuseExistingServer: !isCI,
+        },
+      }),
 })

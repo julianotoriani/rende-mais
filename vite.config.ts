@@ -3,7 +3,20 @@ import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
 
-const { version } = JSON.parse(readFileSync('./package.json', 'utf8')) as { version: string }
+function packageVersion(): string {
+  const pkg: unknown = JSON.parse(readFileSync('./package.json', 'utf8'))
+  if (
+    typeof pkg === 'object' &&
+    pkg !== null &&
+    'version' in pkg &&
+    typeof pkg.version === 'string'
+  ) {
+    return pkg.version
+  }
+  throw new Error('package.json sem "version"')
+}
+
+const version = packageVersion()
 
 /** Commit do build: o SHA do GitHub Actions, o do git local, ou "local". */
 function commitSha(): string {
@@ -34,7 +47,13 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.test.{ts,tsx}', 'src/main.tsx', 'src/**/types.ts', 'src/test/**', 'src/vite-env.d.ts'],
+      exclude: [
+        'src/**/*.test.{ts,tsx}',
+        'src/main.tsx',
+        'src/**/types.ts',
+        'src/test/**',
+        'src/vite-env.d.ts',
+      ],
       reporter: ['text', 'json-summary', 'html', 'lcov'],
       // Critério de qualidade: abaixo destes percentuais o pipeline falha.
       thresholds: {

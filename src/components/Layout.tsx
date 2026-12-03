@@ -74,12 +74,20 @@ export function SponsoredCard() {
         <strong>Sua instituição aqui.</strong> Apresente seu CDB ou sua LCI para quem está
         comparando investimentos agora.
       </p>
-      <a href={`${hrefFor('sobre')}`}>Quero anunciar</a>
+      <a href={hrefFor('sobre')}>Quero anunciar</a>
     </aside>
   )
 }
 
-export function Card({ title, children, className = '' }: { title?: string; children: ReactNode; className?: string }) {
+export function Card({
+  title,
+  children,
+  className = '',
+}: {
+  title?: string
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={`card ${className}`} aria-label={title}>
       {title && <h2 className="card-title">{title}</h2>}

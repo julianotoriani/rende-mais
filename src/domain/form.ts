@@ -8,6 +8,15 @@ export type FieldErrors = Partial<Record<FieldName, string>>
 /** Conteúdo bruto dos campos, como o usuário digitou. */
 export type Drafts = Record<FieldName, string>
 
+export const FIELD_NAMES: readonly FieldName[] = [
+  'initialAmount',
+  'monthlyContribution',
+  'months',
+  'cdbPercentOfCdi',
+  'lciPercentOfCdi',
+  'ipcaRealRate',
+]
+
 export const DEFAULT_VALUES: FormValues = {
   initialAmount: 10_000,
   monthlyContribution: 500,
@@ -25,7 +34,8 @@ export const LIMITS = {
 function checkRange(value: number, min: number, max: number, label: string): string | undefined {
   if (!Number.isFinite(value)) return `Informe ${label}.`
   if (value < min) return `${capitalize(label)} não pode ser menor que ${min}.`
-  if (value > max) return `${capitalize(label)} não pode ser maior que ${max.toLocaleString('pt-BR')}.`
+  if (value > max)
+    return `${capitalize(label)} não pode ser maior que ${max.toLocaleString('pt-BR')}.`
   return undefined
 }
 
@@ -83,7 +93,7 @@ const QUERY_KEYS: Record<FieldName, string> = {
 /** Serializa o formulário numa query string, para compartilhar a simulação. */
 export function toQueryString(values: FormValues): string {
   const params = new URLSearchParams()
-  for (const field of Object.keys(QUERY_KEYS) as FieldName[]) {
+  for (const field of FIELD_NAMES) {
     params.set(QUERY_KEYS[field], String(values[field]))
   }
   return params.toString()
@@ -96,7 +106,7 @@ export function toQueryString(values: FormValues): string {
 export function fromQueryString(query: string, defaults: FormValues = DEFAULT_VALUES): FormValues {
   const params = new URLSearchParams(query)
   const values = { ...defaults }
-  for (const field of Object.keys(QUERY_KEYS) as FieldName[]) {
+  for (const field of FIELD_NAMES) {
     const raw = params.get(QUERY_KEYS[field])
     if (raw === null || raw.trim() === '') continue
     const parsed = Number(raw)
@@ -105,16 +115,25 @@ export function fromQueryString(query: string, defaults: FormValues = DEFAULT_VA
   return values
 }
 
+const DRAFT_TEMPLATE: Drafts = {
+  initialAmount: '',
+  monthlyContribution: '',
+  months: '',
+  cdbPercentOfCdi: '',
+  lciPercentOfCdi: '',
+  ipcaRealRate: '',
+}
+
 export function toDrafts(values: FormValues): Drafts {
-  const drafts = {} as Drafts
-  for (const field of Object.keys(values) as FieldName[]) drafts[field] = String(values[field])
+  const drafts = { ...DRAFT_TEMPLATE }
+  for (const field of FIELD_NAMES) drafts[field] = String(values[field])
   return drafts
 }
 
 /** Converte os campos digitados; campo vazio vira NaN para a validação acusar. */
 export function parseDrafts(drafts: Drafts): FormValues {
-  const values = {} as FormValues
-  for (const field of Object.keys(drafts) as FieldName[]) {
+  const values = { ...DEFAULT_VALUES }
+  for (const field of FIELD_NAMES) {
     const raw = drafts[field].trim().replace(',', '.')
     values[field] = raw === '' ? Number.NaN : Number(raw)
   }

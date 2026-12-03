@@ -26,9 +26,7 @@ export function ShareButton() {
       <button type="button" className="button" onClick={() => void copyLink()}>
         Copiar link da simulação
       </button>
-      <span className="share-status" role="status">
-        {MESSAGES[status]}
-      </span>
+      <output className="share-status">{MESSAGES[status]}</output>
     </div>
   )
 }

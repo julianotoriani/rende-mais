@@ -10,8 +10,15 @@ export const SGS_RESPONSES: Record<number, { data: string; valor: string }> = {
   [SGS_SERIES.tr]: { data: '01/12/2026', valor: '0.1705' },
 }
 
-export function seriesCode(url: string): number {
-  return Number(/bcdata\.sgs\.(\d+)/.exec(url)?.[1])
+type FetchInput = string | URL | Request
+
+export function urlOf(input: FetchInput): string {
+  if (typeof input === 'string') return input
+  return input instanceof URL ? input.href : input.url
+}
+
+export function seriesCode(input: FetchInput): number {
+  return Number(/bcdata\.sgs\.(\d+)/.exec(urlOf(input))?.[1])
 }
 
 export function jsonResponse(body: unknown, status = 200): Response {
@@ -23,8 +30,5 @@ export function jsonResponse(body: unknown, status = 200): Response {
 
 /** fetch falso que responde como a API do Banco Central. */
 export function fakeBcbFetch() {
-  return vi.fn(async (input: string | URL | Request) => {
-    const code = seriesCode(String(input))
-    return jsonResponse([SGS_RESPONSES[code]])
-  })
+  return vi.fn<typeof fetch>(async (input) => jsonResponse([SGS_RESPONSES[seriesCode(input)]]))
 }

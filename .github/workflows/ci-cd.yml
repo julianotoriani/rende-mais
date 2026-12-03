@@ -37,7 +37,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: npm run lint
+
+      # Regras de correção, suspeitas, desempenho, acessibilidade (jsx-a11y)
+      # e regras que usam informação de tipos (--type-aware). Qualquer aviso
+      # também reprova (--deny-warnings).
+      - name: Oxlint (análise estática)
+        run: npm run lint
+
+      - name: Prettier (formatação)
+        run: npm run format:check
+
+      # Os próprios workflows também são código: actionlint encontra erros de
+      # sintaxe, expressões inválidas e problemas de shell (shellcheck).
+      - name: actionlint (workflows)
+        run: >-
+          docker run --rm -v "$PWD:/repo" -w /repo
+          rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+          -color
 
   typecheck:
     name: Typecheck
@@ -88,6 +104,9 @@ jobs:
       - uses: ./.github/actions/setup
       - run: npm run build
 
+      - name: Orçamento de tamanho do bundle
+        run: npm run size
+
       - name: Artefato (dist/)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -128,4 +147,38 @@ jobs:
           path: |
             playwright-report/
             test-results/
+          retention-days: 14
+
+  lighthouse:
+    name: Lighthouse
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Artefato do build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rende-mais-dist
+          path: dist/
+
+      # Critério automatizado de qualidade: notas mínimas de desempenho,
+      # acessibilidade, boas práticas e SEO (lighthouserc.json).
+      - name: Lighthouse CI (3 execuções)
+        run: npm run lighthouse
+
+      - name: Resumo das notas
+        if: ${{ !cancelled() }}
+        run: node scripts/lighthouse-summary.mjs >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Relatórios do Lighthouse
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/reports/
           retention-days: 14

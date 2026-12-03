@@ -9,6 +9,10 @@ export interface HashLocation {
   query: string
 }
 
+function isKnownRoute(segment: string): segment is (typeof ROUTES)[number] {
+  return ROUTES.some((route) => route === segment)
+}
+
 /**
  * Roteamento por hash ("#/sobre"): funciona em qualquer hospedagem estática,
  * inclusive no GitHub Pages, sem configurar rewrite de URLs no servidor.
@@ -18,8 +22,7 @@ export function parseHash(hash: string): HashLocation {
   const [path = '', query = ''] = withoutPrefix.split('?', 2)
   const segment = path.replace(/\/+$/, '')
   if (segment === '') return { route: 'simulador', query }
-  const route = (ROUTES as readonly string[]).includes(segment) ? (segment as Route) : 'nao-encontrada'
-  return { route, query }
+  return { route: isKnownRoute(segment) ? segment : 'nao-encontrada', query }
 }
 
 export function hrefFor(route: (typeof ROUTES)[number], query = ''): string {

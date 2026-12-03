@@ -9,7 +9,9 @@ test.describe('@smoke', () => {
   test('a página carrega e calcula uma simulação', async ({ page }) => {
     await page.goto('./')
     await expect(page).toHaveTitle('Rende Mais — Simulador de Renda Fixa')
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Onde seu dinheiro rende mais?')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      'Onde seu dinheiro rende mais?',
+    )
     await expect(page.getByTestId('melhor-opcao')).toBeVisible({ timeout: 20_000 })
     await expect(page.getByRole('table', { name: /Comparação/ }).locator('tbody tr')).toHaveCount(5)
     await expect(page.getByTestId('app-version')).toHaveText(/^v\d+\.\d+\.\d+ · \S+$/)

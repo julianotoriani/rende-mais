@@ -47,7 +47,10 @@ describe('taxa anual de cada produto', () => {
   })
 
   it('Tesouro IPCA+ compõe IPCA e taxa real', () => {
-    expect(getProduct('tesouro-ipca').annualRate(RATES, AT_PAR)).toBeCloseTo((1.0463 * 1.06 - 1) * 100, 8)
+    expect(getProduct('tesouro-ipca').annualRate(RATES, AT_PAR)).toBeCloseTo(
+      (1.0463 * 1.06 - 1) * 100,
+      8,
+    )
   })
 
   it('Poupança anualiza 0,5% a.m. + TR', () => {

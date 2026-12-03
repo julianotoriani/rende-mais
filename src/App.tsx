@@ -28,7 +28,9 @@ export default function App() {
         <AdSlot format="banner" slot="topo" />
       </div>
       <main className="container">
-        {route === 'simulador' && <SimulatorPage query={query} onQueryChange={replaceQuery} rates={rates} />}
+        {route === 'simulador' && (
+          <SimulatorPage query={query} onQueryChange={replaceQuery} rates={rates} />
+        )}
         {route === 'como-calculamos' && <MethodologyPage />}
         {route === 'sobre' && <AboutPage />}
         {route === 'nao-encontrada' && <NotFoundPage />}

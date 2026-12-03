@@ -37,7 +37,9 @@ describe('validate', () => {
   })
 
   it('exige prazo inteiro', () => {
-    expect(validate({ ...valid, months: 1.5 }).months).toBe('O prazo deve ser um número inteiro de meses.')
+    expect(validate({ ...valid, months: 1.5 }).months).toBe(
+      'O prazo deve ser um número inteiro de meses.',
+    )
   })
 
   it('exige algum dinheiro: inicial ou mensal', () => {
@@ -50,8 +52,17 @@ describe('validate', () => {
   })
 
   it('limita percentual do CDI e taxa real', () => {
-    const errors = validate({ ...valid, cdbPercentOfCdi: 301, lciPercentOfCdi: -5, ipcaRealRate: 31 })
-    expect(Object.keys(errors).sort()).toEqual(['cdbPercentOfCdi', 'ipcaRealRate', 'lciPercentOfCdi'])
+    const errors = validate({
+      ...valid,
+      cdbPercentOfCdi: 301,
+      lciPercentOfCdi: -5,
+      ipcaRealRate: 31,
+    })
+    expect(Object.keys(errors).toSorted()).toEqual([
+      'cdbPercentOfCdi',
+      'ipcaRealRate',
+      'lciPercentOfCdi',
+    ])
   })
 })
 

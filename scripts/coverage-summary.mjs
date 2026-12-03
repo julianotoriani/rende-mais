@@ -12,4 +12,6 @@ const rows = metrics.map((m) => {
   return `| ${names[m]} | ${covered}/${all} | **${pct.toFixed(2)}%** |`
 })
 
-console.log(['## Cobertura de testes', '', '| Métrica | Cobertos | % |', '|---|---|---|', ...rows].join('\n'))
+console.log(
+  ['## Cobertura de testes', '', '| Métrica | Cobertos | % |', '|---|---|---|', ...rows].join('\n'),
+)

@@ -3,7 +3,8 @@ export function niceStep(rough: number): number {
   if (!(rough > 0)) return 1
   const magnitude = 10 ** Math.floor(Math.log10(rough))
   const fraction = rough / magnitude
-  const nice = fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10
+  const nice =
+    fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 2.5 ? 2.5 : fraction <= 5 ? 5 : 10
   return nice * magnitude
 }
 

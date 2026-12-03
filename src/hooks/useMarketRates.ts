@@ -9,9 +9,11 @@ export function useMarketRates(): MarketRatesState {
 
   useEffect(() => {
     let active = true
-    void loadMarketRates().then((result) => {
+    async function load() {
+      const result = await loadMarketRates()
       if (active) setState({ status: 'ready', ...result })
-    })
+    }
+    void load()
     return () => {
       active = false
     }
