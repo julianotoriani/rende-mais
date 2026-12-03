@@ -4,6 +4,7 @@ name: CI/CD
 on:
   push:
     branches: [main]
+    tags: ['v*.*.*'] # tag de versão = release
   pull_request:
   workflow_dispatch:
   # Varredura semanal: vulnerabilidades novas aparecem mesmo sem mudança no código.
@@ -491,3 +492,63 @@ jobs:
         run: npm run test:smoke
         env:
           E2E_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+
+  release:
+    name: Release
+    needs: [build, e2e, lighthouse, docker]
+    # Só tags de versão (v1.2.3) viram release, e só com o pipeline verde.
+    if: ${{ !failure() && !cancelled() && startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # cria a GitHub Release
+      id-token: write # assina o atestado de proveniência
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag confere com a versão do package.json
+        run: |
+          expected="v$(node -p "require('./package.json').version")"
+          if [ "$GITHUB_REF_NAME" != "$expected" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão do package.json ($expected)"
+            exit 1
+          fi
+
+      - name: Artefato do build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rende-mais-dist
+          path: dist/
+
+      - name: SBOM do build
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom
+
+      - name: Empacota o artefato versionado
+        run: |
+          name="rende-mais-$GITHUB_REF_NAME"
+          (cd dist && zip -qr "../$name.zip" .)
+          mv sbom.cdx.json "$name.sbom.cdx.json"
+          sha256sum "$name.zip" "$name.sbom.cdx.json" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      # Qualquer pessoa confere a origem do zip com:
+      #   gh attestation verify rende-mais-vX.Y.Z.zip -R julianotoriani/rende-mais
+      - name: Atestado de proveniência do zip
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: rende-mais-v*.zip
+
+      - name: Cria a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME"
+          rende-mais-v*.zip rende-mais-v*.sbom.cdx.json SHA256SUMS.txt
+          --title "Rende Mais $GITHUB_REF_NAME"
+          --generate-notes
+          --verify-tag
