@@ -69,12 +69,36 @@ function contentSecurityPolicy(): Plugin {
   }
 }
 
+/**
+ * Gera dist/version.json com a versão e o commit do build. O smoke test pós-
+ * deploy e o monitoramento leem esse arquivo para saber qual versão está no ar.
+ */
+function versionManifest(): Plugin {
+  return {
+    name: 'rende-mais:version-manifest',
+    apply: 'build',
+    generateBundle() {
+      const manifest = {
+        name: 'rende-mais',
+        version,
+        commit: commitSha(),
+        builtAt: new Date().toISOString(),
+      }
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: `${JSON.stringify(manifest, null, 2)}\n`,
+      })
+    },
+  }
+}
+
 // https://vite.dev/config/ — https://vitest.dev/config/
 export default defineConfig({
   // Caminhos relativos: o mesmo build funciona no GitHub Pages (/rende-mais/)
   // e na raiz de um container nginx.
   base: './',
-  plugins: [react(), contentSecurityPolicy()],
+  plugins: [react(), contentSecurityPolicy(), versionManifest()],
   define: {
     __APP_VERSION__: JSON.stringify(version),
     __COMMIT_SHA__: JSON.stringify(commitSha()),
