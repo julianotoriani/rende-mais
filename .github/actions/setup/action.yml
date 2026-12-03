@@ -1,0 +1,16 @@
+name: Setup do projeto
+description: >-
+  Instala o Node.js na versão fixada em .nvmrc e as dependências exatamente
+  como estão no package-lock.json (npm ci), reaproveitando o cache do npm.
+runs:
+  using: composite
+  steps:
+    - name: Node.js (versão do .nvmrc)
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+
+    - name: Dependências (npm ci)
+      shell: bash
+      run: npm ci --no-audit --no-fund
