@@ -33,6 +33,22 @@ const delaySeconds = Number(options.delay)
 const timeoutMs = Number(options.timeout) * 1000
 const BCB_PROBE = 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.4389/dados/ultimos/1?formato=json'
 
+const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?$/
+const COMMIT = /^(?:[0-9a-f]{7}|local|docker)$/
+
+/**
+ * O version.json vem da rede: só aceitamos campos no formato esperado. Sem
+ * isso, um valor com quebra de linha poderia injetar saídas falsas no
+ * $GITHUB_OUTPUT ou conteúdo no resumo do job (achado do CodeQL).
+ */
+function parseManifest(body) {
+  const data = JSON.parse(body)
+  const version =
+    typeof data?.version === 'string' && SEMVER.test(data.version) ? data.version : null
+  const commit = typeof data?.commit === 'string' && COMMIT.test(data.commit) ? data.commit : null
+  return version && commit ? { version, commit } : null
+}
+
 async function timedFetch(url) {
   const started = performance.now()
   const response = await fetch(url, {
@@ -86,11 +102,11 @@ async function runChecks() {
   let version = null
   try {
     const { response, body } = await timedFetch(new URL(`version.json?t=${Date.now()}`, baseUrl))
-    version = response.ok ? JSON.parse(body) : null
+    version = response.ok ? parseManifest(body) : null
     const matches = !expectedCommit || version?.commit === expectedCommit
     const detail = version
       ? `v${version.version} · ${version.commit}${matches ? '' : ` (esperado ${expectedCommit})`}`
-      : `HTTP ${response.status}`
+      : `HTTP ${response.status}${response.ok ? ' (conteúdo inválido)' : ''}`
     add(
       expectedCommit ? 'Versão nova no ar' : 'Versão publicada',
       Boolean(version) && matches,
@@ -142,12 +158,7 @@ const summary = [
 
 console.log(`\n${summary}`)
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary)
-if (process.env.GITHUB_OUTPUT) {
-  appendFileSync(
-    process.env.GITHUB_OUTPUT,
-    `healthy=${healthy}\nversion=${result.version?.version ?? ''}\n`,
-  )
-}
+if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `healthy=${healthy}\n`)
 if (options.json) {
   writeFileSync(
     options.json,
