@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_VALUES, type FormValues, fromQueryString, toQueryString, validate } from './form'
+import {
+  DEFAULT_VALUES,
+  type FormValues,
+  fromQueryString,
+  parseDrafts,
+  toDrafts,
+  toQueryString,
+  validate,
+} from './form'
 
 const valid: FormValues = { ...DEFAULT_VALUES }
 
@@ -70,5 +78,21 @@ describe('link compartilhável', () => {
 
   it('query vazia devolve os padrões', () => {
     expect(fromQueryString('')).toEqual(DEFAULT_VALUES)
+  })
+})
+
+describe('campos digitados', () => {
+  it('converte valores em texto e de volta', () => {
+    expect(parseDrafts(toDrafts(DEFAULT_VALUES))).toEqual(DEFAULT_VALUES)
+  })
+
+  it('campo vazio vira NaN e a validação pede o valor', () => {
+    const values = parseDrafts({ ...toDrafts(DEFAULT_VALUES), months: '  ' })
+    expect(values.months).toBeNaN()
+    expect(validate(values).months).toBe('Informe o prazo.')
+  })
+
+  it('aceita vírgula decimal', () => {
+    expect(parseDrafts({ ...toDrafts(DEFAULT_VALUES), ipcaRealRate: '6,5' }).ipcaRealRate).toBe(6.5)
   })
 })

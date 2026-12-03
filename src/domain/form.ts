@@ -5,6 +5,8 @@ import type { ProductParams, SimulationInput } from './types'
 export type FormValues = SimulationInput & ProductParams
 export type FieldName = keyof FormValues
 export type FieldErrors = Partial<Record<FieldName, string>>
+/** Conteúdo bruto dos campos, como o usuário digitou. */
+export type Drafts = Record<FieldName, string>
 
 export const DEFAULT_VALUES: FormValues = {
   initialAmount: 10_000,
@@ -99,6 +101,22 @@ export function fromQueryString(query: string, defaults: FormValues = DEFAULT_VA
     if (raw === null || raw.trim() === '') continue
     const parsed = Number(raw)
     if (Number.isFinite(parsed)) values[field] = parsed
+  }
+  return values
+}
+
+export function toDrafts(values: FormValues): Drafts {
+  const drafts = {} as Drafts
+  for (const field of Object.keys(values) as FieldName[]) drafts[field] = String(values[field])
+  return drafts
+}
+
+/** Converte os campos digitados; campo vazio vira NaN para a validação acusar. */
+export function parseDrafts(drafts: Drafts): FormValues {
+  const values = {} as FormValues
+  for (const field of Object.keys(drafts) as FieldName[]) {
+    const raw = drafts[field].trim().replace(',', '.')
+    values[field] = raw === '' ? Number.NaN : Number(raw)
   }
   return values
 }

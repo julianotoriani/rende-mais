@@ -54,6 +54,11 @@ function redeemAt(lots: Lot[], atMonth: number, monthlyRate: number, taxable: bo
   return { invested, gross, tax }
 }
 
+/** Total aportado até o fim do mês `month` (inclusive). */
+export function investedAt(input: SimulationInput, month: number): number {
+  return input.initialAmount + input.monthlyContribution * Math.min(month, input.months)
+}
+
 /** Simula uma aplicação a uma taxa mensal constante. */
 export function simulate(
   input: SimulationInput,
