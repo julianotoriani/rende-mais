@@ -203,8 +203,13 @@ jobs:
         run: npm run size
 
       # Lista de materiais do software (CycloneDX): o que vai dentro do bundle.
+      # `npm sbom --omit dev` gera um SBOM sem nenhum componente no npm 11, então
+      # o SBOM completo é filtrado; um SBOM vazio reprova o build.
       - name: SBOM (CycloneDX)
-        run: npm sbom --omit dev --sbom-format cyclonedx > sbom.cdx.json
+        run: |
+          npm sbom --sbom-format cyclonedx | jq -f scripts/sbom-runtime.jq > sbom.cdx.json
+          jq -r '.components[] | "\(.name)@\(.version)"' sbom.cdx.json
+          test "$(jq '.components | length' sbom.cdx.json)" -gt 0
 
       - name: SBOM como artefato
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
