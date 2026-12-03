@@ -5,12 +5,11 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/julianotoriani/rende-mais/badge)](https://scorecard.dev/viewer/?uri=github.com/julianotoriani/rende-mais)
 [![Release](https://img.shields.io/github/v/release/julianotoriani/rende-mais)](https://github.com/julianotoriani/rende-mais/releases)
 
-| Entrega               | Link                                             |
-| --------------------- | ------------------------------------------------ |
-| Aplicação publicada   | **https://julianotoriani.github.io/rende-mais/** |
-| Repositório           | https://github.com/julianotoriani/rende-mais     |
-| Vídeo de apresentação | _(link do vídeo)_                                |
-| Imagem Docker         | `ghcr.io/julianotoriani/rende-mais`              |
+| Entrega             | Link                                             |
+| ------------------- | ------------------------------------------------ |
+| Aplicação publicada | **https://julianotoriani.github.io/rende-mais/** |
+| Repositório         | https://github.com/julianotoriani/rende-mais     |
+| Imagem Docker       | `ghcr.io/julianotoriani/rende-mais`              |
 
 Trabalho final da disciplina de **Integração Contínua** (UTFPR). A aplicação é
 pequena de propósito: ela é o produto que passa, a cada mudança, por um
