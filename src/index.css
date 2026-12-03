@@ -1,16 +1,68 @@
 :root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #0f172a;
-  background: #f8fafc;
+  color-scheme: light;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+
+  /* Marca */
+  --brand: #0f766e;
+  --brand-strong: #115e59;
+  --brand-soft: #ccfbf1;
+
+  /* Superfícies e texto */
+  --page: #f4f6f8;
+  --surface: #ffffff;
+  --border: #e2e8f0;
+  --grid: #e5e7eb;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --danger: #b42318;
+  --danger-soft: #fef3f2;
+  --warning-soft: #fffaeb;
+  --warning-text: #93370d;
+
+  /* Paleta categórica validada (daltonismo) — uma cor fixa por produto */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+
+  --radius: 12px;
+  --shadow: 0 1px 2px rgb(15 23 42 / 6%), 0 4px 16px rgb(15 23 42 / 4%);
+
+  color: var(--text-primary);
+  background: var(--page);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
 }
 
-.placeholder {
-  display: grid;
-  place-items: center;
-  min-height: 100vh;
-  text-align: center;
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--brand-strong);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.container {
+  width: min(1120px, 100% - 2rem);
+  margin-inline: auto;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatBRL, formatDate, formatMonths, formatPercent } from './format'
+import { formatBRL, formatBRLAxis, formatDate, formatMonths, formatPercent } from './format'
 
 describe('formatação', () => {
   it('formata reais no padrão brasileiro', () => {
@@ -28,5 +28,17 @@ describe('formatação', () => {
     [24, '24 meses (2 anos)'],
   ])('%i → %s', (months, label) => {
     expect(formatMonths(months)).toBe(label)
+  })
+})
+
+describe('rótulos de eixo', () => {
+  it('abaixo de 10 mil mostra o valor cheio, sem centavos', () => {
+    expect(formatBRLAxis(0)).toBe('R$ 0')
+    expect(formatBRLAxis(2500)).toBe('R$ 2.500')
+  })
+
+  it('a partir de 10 mil usa notação compacta', () => {
+    expect(formatBRLAxis(25_000)).toBe('R$ 25 mil')
+    expect(formatBRLAxis(1_500_000)).toBe('R$ 1,5 mi')
   })
 })

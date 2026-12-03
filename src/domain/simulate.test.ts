@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { simulate } from './simulate'
+import { investedAt, simulate } from './simulate'
 
 const ONE_PERCENT = 0.01
 
@@ -84,5 +84,21 @@ describe('simulate', () => {
   it('rentabilidade líquida é o rendimento líquido sobre o investido', () => {
     const result = simulate({ initialAmount: 1000, monthlyContribution: 0, months: 12 }, ONE_PERCENT, false)
     expect(result.netReturnPercent).toBeCloseTo((1.01 ** 12 - 1) * 100, 2)
+  })
+})
+
+describe('investedAt', () => {
+  const input = { initialAmount: 1000, monthlyContribution: 100, months: 12 }
+
+  it('no mês 0 só existe o aporte inicial', () => {
+    expect(investedAt(input, 0)).toBe(1000)
+  })
+
+  it('soma um aporte por mês', () => {
+    expect(investedAt(input, 5)).toBe(1500)
+  })
+
+  it('não passa do prazo da simulação', () => {
+    expect(investedAt(input, 99)).toBe(2200)
   })
 })
