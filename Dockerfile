@@ -18,26 +18,32 @@ ENV GITHUB_SHA=${GIT_SHA}
 RUN npm run build
 
 # ---- Estágio 2: runtime (só nginx + arquivos estáticos) -----------------
-# nginx-unprivileged roda como usuário não-root (uid 101) na porta 8080.
-FROM nginxinc/nginx-unprivileged:1.30-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS runtime
+# Alpine com o nginx do próprio Alpine: os pacotes da distribuição recebem as
+# correções de segurança primeiro (a imagem nginx-unprivileged ficou para trás
+# em CVEs críticas do nginx, apontadas pelo Grype no pipeline).
+FROM alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf AS runtime
 
 LABEL org.opencontainers.image.title="Rende Mais" \
       org.opencontainers.image.description="Simulador de renda fixa (SPA estática servida por nginx)" \
       org.opencontainers.image.source="https://github.com/julianotoriani/rende-mais" \
       org.opencontainers.image.licenses="MIT"
 
-# A imagem base atrasa em relação às correções do Alpine: aplicamos as
-# atualizações de segurança dos pacotes do sistema no próprio build (o Grype,
-# no pipeline, reprova CVEs high/critical que já têm correção).
-USER root
-RUN apk upgrade --no-cache
+# apk upgrade: aplica também as correções publicadas depois da imagem base.
+RUN apk upgrade --no-cache \
+ && apk add --no-cache nginx \
+ && rm -f /etc/nginx/http.d/default.conf \
+ && mkdir -p /etc/nginx/snippets
 
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY docker/nginx-main.conf /etc/nginx/nginx.conf
+COPY docker/nginx.conf /etc/nginx/http.d/rende-mais.conf
 COPY docker/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 
+# Usuário sem privilégios criado pelo pacote do nginx (não é root).
+USER nginx
 EXPOSE 8080
-USER 101
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1
+
+CMD ["nginx", "-e", "/dev/stderr", "-g", "daemon off;"]
