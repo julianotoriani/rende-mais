@@ -134,7 +134,7 @@ export function AboutPage() {
         </p>
       </Card>
 
-      <Card title="Projeto acadêmico">
+      <Card title="Projeto acadêmico · UTFPR 2026">
         <p>
           Trabalho final da disciplina de Integração Contínua (UTFPR). O foco é o processo: cada
           mudança passa por um pipeline automatizado de testes, qualidade, segurança, build e
